@@ -4,9 +4,26 @@ import { useEffect, useState } from 'react';
 import { useAuthStore } from '@/store/auth';
 import api from '@/lib/api';
 
+interface SituationNette {
+  avoir: number;
+  dette: number;
+  soldeNet: number;
+  details: {
+    cotisationsTontines: number;
+    epargnes: number;
+    pretsEnCours: number;
+    sanctionsImpayees: number;
+    complementFonds: number;
+  };
+}
+
 export default function SituationNettePage() {
   const { user } = useAuthStore();
-  const [data, setData] = useState(null);
+  const [data, setData] = useState<SituationNette | null>(null);
+  const emptyData: SituationNette = {
+    avoir: 0, dette: 0, soldeNet: 0,
+    details: { cotisationsTontines: 0, epargnes: 0, pretsEnCours: 0, sanctionsImpayees: 0, complementFonds: 0 }
+  };
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -25,18 +42,7 @@ export default function SituationNettePage() {
         // Gestion défensive de la réponse
         let responseData = response.data;
         if (!responseData) {
-          responseData = {
-            avoir: 0,
-            dette: 0,
-            soldeNet: 0,
-            details: {
-              cotisationsTontines: 0,
-              epargnes: 0,
-              pretsEnCours: 0,
-              sanctionsImpayees: 0,
-              complementFonds: 0,
-            }
-          };
+          responseData = emptyData;
         }
         
         setData(responseData);
@@ -44,18 +50,7 @@ export default function SituationNettePage() {
         console.error('Erreur lors de la récupération de la situation nette:', err);
         setError(err.response?.data?.message || 'Erreur lors de la récupération des données');
         // En cas d'erreur, on montre quand même une vue vide plutôt que de bloquer
-        setData({
-          avoir: 0,
-          dette: 0,
-          soldeNet: 0,
-          details: {
-            cotisationsTontines: 0,
-            epargnes: 0,
-            pretsEnCours: 0,
-            sanctionsImpayees: 0,
-            complementFonds: 0,
-          }
-        });
+        setData(emptyData);
       } finally {
         setLoading(false);
       }
